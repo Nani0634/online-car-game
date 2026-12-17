@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Ultimate Street Racer</title>
+  <link rel="icon" href="assets/images/coin.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- One canvas draws the road for both the menu background and the game -->
+  <canvas id="game-canvas" aria-label="Racing road"></canvas>
+
+  <!-- ===== Home screen ===== -->
+  <section id="screen-home" class="screen active">
+    <div class="panel home-panel">
+      <p class="eyebrow">Neon Highway Series</p>
+      <h1 class="title"><span>Ultimate</span> Street Racer</h1>
+
+      <label class="field">
+        <span>Driver name</span>
+        <input id="player-name" type="text" maxlength="12" placeholder="Racer" autocomplete="off">
+      </label>
+
+      <div class="modes" role="radiogroup" aria-label="Game mode">
+        <button class="mode selected" data-mode="endless" role="radio" aria-checked="true"><b>Endless</b><small>One crash ends it</small></button>
+        <button class="mode" data-mode="time" role="radio" aria-checked="false"><b>Time Challenge</b><small>Beat the clock</small></button>
+        <button class="mode" data-mode="survival" role="radio" aria-checked="false"><b>Survival</b><small>3 lives, heavy traffic</small></button>
+      </div>
+
+      <button id="btn-start" class="btn btn-primary btn-big">Start Game</button>
+      <div class="row">
+        <button class="btn" data-open="modal-howto">How to Play</button>
+        <button class="btn" data-open="modal-board">Leaderboard</button>
+      </div>
+      <div class="row">
+        <button class="btn" data-open="modal-settings">Settings</button>
+        <button class="btn btn-sound">Sound: ON</button>
+      </div>
+      <p class="best-line">Best in this mode: <b id="home-best">0</b></p>
+    </div>
+  </section>
+
+  <!-- ===== In-game HUD ===== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="stat"><label>Score</label><b id="hud-score">0</b></div>
+      <div class="stat"><label>Distance</label><b id="hud-distance">0 m</b></div>
+      <div class="stat"><label>Coins</label><b id="hud-coins">0</b></div>
+      <div class="stat"><label id="hud-mode-label">Level</label><b id="hud-mode-value">1</b></div>
+      <div class="stat stat-best"><label>Best</label><b id="hud-best">0</b></div>
+      <div class="hud-buttons">
+        <button id="btn-pause" class="icon-btn" aria-label="Pause">&#10074;&#10074;</button>
+        <button class="icon-btn btn-mute" aria-label="Mute or unmute">&#128266;</button>
+      </div>
+    </div>
+    <div class="speedo">
+      <b id="hud-speed">0</b><span>km/h</span>
+      <div class="speed-track"><div id="hud-speedbar"></div></div>
+    </div>
+    <div id="hud-message" aria-live="polite"></div>
+  </div>
+
+  <!-- ===== Touch controls (phones and tablets) ===== -->
+  <div id="touch-controls" class="hidden">
+    <div class="pad">
+      <button class="touch-btn" data-action="left" aria-label="Move left">&#9664;</button>
+      <button class="touch-btn" data-action="right" aria-label="Move right">&#9654;</button>
+    </div>
+    <div class="pad">
+      <button class="touch-btn" data-action="down" aria-label="Brake">&#9660;</button>
+      <button class="touch-btn" data-action="up" aria-label="Accelerate">&#9650;</button>
+    </div>
+  </div>
+
+  <!-- ===== Pause screen ===== -->
+  <section id="screen-pause" class="screen">
+    <div class="panel">
+      <h2>Paused</h2>
+      <button id="btn-resume" class="btn btn-primary btn-big">Resume</button>
+      <button class="btn btn-restart">Restart Game</button>
+      <button class="btn btn-home">Back to Home</button>
+      <button class="btn btn-sound">Sound: ON</button>
+    </div>
+  </section>
+
+  <!-- ===== Game over screen ===== -->
+  <section id="screen-over" class="screen">
+    <div class="panel">
+      <h2 id="over-title">Game Over</h2>
+      <p id="over-record" class="record hidden">New high score!</p>
+      <div class="results">
+        <div><label>Final score</label><b id="over-score">0</b></div>
+        <div><label>Highest score</label><b id="over-best">0</b></div>
+        <div><label>Distance</label><b id="over-distance">0 m</b></div>
+        <div><label>Coins</label><b id="over-coins">0</b></div>
+      </div>
+      <form id="save-form" class="save-form">
+        <input id="over-name" type="text" maxlength="12" placeholder="Your name" aria-label="Your name">
+        <button id="btn-save" class="btn" type="submit">Save Score</button>
+      </form>
+      <button class="btn btn-primary btn-big btn-restart">Restart Game</button>
+      <div class="row">
+        <button class="btn" data-open="modal-board">Leaderboard</button>
+        <button class="btn btn-home">Back to Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Modals ===== -->
+  <div id="modal-howto" class="modal">
+    <div class="panel">
+      <h2>How to Play</h2>
+      <p>Dodge traffic and roadblocks, grab coins and drive as far as you can.</p>
+      <table>
+        <tr><th>Steer</th><td>&#8592; &#8594; or A D, on-screen arrows, or swipe</td></tr>
+        <tr><th>Accelerate</th><td>&#8593; or W (hold)</td></tr>
+        <tr><th>Slow down</th><td>&#8595; or S (hold)</td></tr>
+        <tr><th>Pause</th><td>P or Esc</td></tr>
+        <tr><th>Mute</th><td>M</td></tr>
+      </table>
+      <ul>
+        <li><b>Scoring:</b> 1 point per metre, 50 per coin.</li>
+        <li><b>Endless:</b> a single crash ends the run.</li>
+        <li><b>Time Challenge:</b> 60 seconds. Checkpoints add 10 s and get further apart (500 m, then 600 m, 700 m...). A crash costs 5 s.</li>
+        <li><b>Survival:</b> 3 lives. Green repair kits restore one.</li>
+        <li><b>Oil slicks</b> don't crash you, but they cut your speed.</li>
+      </ul>
+      <button class="btn btn-primary btn-close">Got it</button>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="modal">
+    <div class="panel">
+      <h2>Settings</h2>
+      <label class="setting"><span>Sound</span><input type="checkbox" id="set-sound" checked></label>
+      <label class="setting"><span>Music volume</span><input type="range" id="set-music" min="0" max="100" value="50"></label>
+      <label class="setting"><span>Effects volume</span><input type="range" id="set-sfx" min="0" max="100" value="70"></label>
+      <label class="setting"><span>Screen shake</span><input type="checkbox" id="set-shake" checked></label>
+      <label class="setting"><span>Touch buttons</span>
+        <select id="set-touch"><option value="auto">Auto</option><option value="on">Always show</option><option value="off">Hide</option></select>
+      </label>
+      <button id="btn-reset" class="btn btn-danger">Reset high scores</button>
+      <button class="btn btn-primary btn-close">Done</button>
+    </div>
+  </div>
+
+  <div id="modal-board" class="modal">
+    <div class="panel">
+      <h2>Top 10</h2>
+      <p id="board-source" class="source"></p>
+      <div class="tabs">
+        <button class="tab selected" data-mode="endless">Endless</button>
+        <button class="tab" data-mode="time">Time</button>
+        <button class="tab" data-mode="survival">Survival</button>
+      </div>
+      <table class="board">
+        <thead><tr><th>#</th><th>Driver</th><th>Score</th><th>Distance</th></tr></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+      <button class="btn btn-primary btn-close">Close</button>
+    </div>
+  </div>
+
+  <script src="js/vendor/jquery.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
